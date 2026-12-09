@@ -1,0 +1,35 @@
+﻿# 数据库
+day13_test.db
+test.db
+
+# 报告
+allure-results/
+allure-results-day13/
+allure-report/
+day17_report.html
+day18_report.html
+report.html
+locust_report_50users.html
+
+# 截图
+bing_search.png
+day9_result.png
+fail_故意验证.png
+success_playwright.png
+success_软件测试工具.png
+day19_ui_screenshot.png
+
+# 缓存与环境
+__pycache__/
+*.pyc
+.venv/
+
+.idea/
+
+.idea/
+
+allure-results/
+allure-report/
+__pycache__/
+*.pyc
+.venv/
