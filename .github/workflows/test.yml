@@ -6,6 +6,12 @@ on:
   pull_request:
     branches: [ master ]
 
+on:
+  push:
+    branches: [ main ]
+  schedule:
+    - cron: '0 2 * * 1'   # 每周一凌晨 2 点（UTC 时间）
+
 jobs:
   test:
     runs-on: ubuntu-latest
