@@ -25,6 +25,11 @@ jobs:
         pip install pytest requests playwright allure-pytest -i https://pypi.tuna.tsinghua.edu.cn/simple
         playwright install chromium
 
+    - name: 运行 Locust 压测
+      run: |
+        pip install locust
+        locust -f locustfile_basic.py --host https://httpbin.org --users 10 --spawn-rate 2 --run-time 30s --headless
+
     - name: 运行 pytest + 生成 Allure 结果
       run: |
         pytest test_day13_e2e.py test_day19_allure_demo.py -v --alluredir=./allure-results || true
