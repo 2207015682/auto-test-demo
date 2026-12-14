@@ -1,0 +1,5 @@
+[
+  {"user": "test","pwd": "123","expect_code": 200},
+  {"user": "","pwd": "123","expect_code": 200},
+  {"user": "admin","pwd": "wrong","expect_code": 200}
+]
