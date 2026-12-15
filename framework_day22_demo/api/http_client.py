@@ -1,5 +1,6 @@
 #接口层（通用请求封装）
 import requests
+import allure
 from config.config import BASE_URL,TIMEOUT
 
 class HttpClient:
@@ -12,6 +13,16 @@ class HttpClient:
     def _req(self,method,path,**kwargs):
         url=BASE_URL+path
         kwargs.setdefault("timeout",TIMEOUT)
+        #请求前：挂请求信息
+        req_info = f"{method} {url}\nparams={kwargs.get('params')}\njson={kwargs.get('json')}"
+        allure.attach(req_info,"请求信息",allure.attachment_type.TEXT)
+        
         resp = self.session.request(method,url,**kwargs)
+        #请求后：挂响应信息
+        body = resp.text
+        allure.attach(body[:3000],"响应体",allure.attachment_type.JSON) \
+            if body.strip().startswith(("{","[")) \
+            else allure.attach(body[:3000],"响应体",allure.attachment_type.TEXT)
+        #状态码不理想也继续挂，让报告看得到
         resp.raise_for_status()                           #非2xx 直接抛异常
         return resp
