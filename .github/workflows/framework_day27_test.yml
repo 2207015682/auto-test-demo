@@ -57,3 +57,47 @@ jobs:
           name: logs-${{ matrix.env }}
           path: framework_day22_demo/logs/
           retention-days: 7
+
+  report:
+    needs: test
+    runs-on: ubuntu-latest
+    if: always()
+
+    steps:
+      - name: 拉取代码
+        uses: actions/checkout@v4
+
+      - name: 装 Allure 命令行
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y allure || \
+          npm install -g allure-commandline --unsafe-perm true
+
+      - name: 下载 test 环境的报告数据
+        uses: actions/download-artifact@v4
+        with:
+          name: allure-results-test
+          path: framework_day22_demo/allure-results-test
+
+      - name: 下载 dev 环境的报告数据
+        uses: actions/download-artifact@v4
+        with:
+          name: allure-results-dev
+          path: framework_day22_demo/allure-results-dev
+
+      - name: 生成 HTML 报告
+        run: |
+          allure generate framework_day22_demo/allure-results-test \
+            -o framework_day22_demo/allure-report-test --clean || true
+          allure generate framework_day22_demo/allure-results-dev \
+            -o framework_day22_demo/allure-report-dev --clean || true
+
+      - name: 上传 HTML 报告
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-report-html
+          path: |
+            framework_day22_demo/allure-report-test
+            framework_day22_demo/allure-report-dev
+          retention-days: 7
