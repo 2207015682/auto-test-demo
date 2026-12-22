@@ -11,15 +11,12 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
-
     strategy:
       fail-fast: false
       matrix:
         env: [dev, test]
-
     env:
       ENV: ${{ matrix.env }}
-
     defaults:
       run:
         working-directory: framework_day22_demo
@@ -59,15 +56,14 @@ jobs:
           ls -la allure-results || true
           echo "== logs =="
           ls -la logs || true
-          echo "== report =="
-          ls -la report || true
 
+      # ✅ 关键：上传用 GITHUB_WORKSPACE 绝对路径，避免相对路径歧义
       - name: 上传 Allure 报告数据
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: allure-results-${{ matrix.env }}
-          path: framework_day22_demo/allure-results/**/*
+          path: ${{ github.workspace }}/framework_day22_demo/allure-results
           retention-days: 7
           if-no-files-found: warn
 
@@ -76,6 +72,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: logs-${{ matrix.env }}
-          path: framework_day22_demo/logs/**/*
+          path: ${{ github.workspace }}/framework_day22_demo/logs
           retention-days: 7
           if-no-files-found: warn
