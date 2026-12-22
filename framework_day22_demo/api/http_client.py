@@ -1,7 +1,7 @@
 #接口层（通用请求封装）只发请求+挂附件
 import requests
 import allure
-from playwright.sync_api import expect
+
 from utils.logger import logger
 from config.config import BASE_URL,TIMEOUT
 
