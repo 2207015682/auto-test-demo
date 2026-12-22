@@ -36,11 +36,8 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
 
-      - name: 建目录并定位
-        run: |
-          mkdir -p allure-results logs report
-          echo "PWD=$(pwd)"
-          ls -la
+      - name: 建目录
+        run: mkdir -p allure-results logs report
 
       - name: 跑框架用例
         run: |
@@ -52,12 +49,9 @@ jobs:
       - name: 检查生成物
         if: always()
         run: |
-          echo "== allure-results =="
-          ls -la allure-results || true
-          echo "== logs =="
-          ls -la logs || true
+          echo "== allure-results ==" && ls -la allure-results
+          echo "== logs ==" && ls -la logs
 
-      # ✅ 关键：上传用 GITHUB_WORKSPACE 绝对路径，避免相对路径歧义
       - name: 上传 Allure 报告数据
         if: always()
         uses: actions/upload-artifact@v4
