@@ -67,7 +67,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: allure-results-${{ matrix.env }}
-          path: framework_day22_demo/allure-results/
+          path: framework_day22_demo/allure-results/**/*
           retention-days: 7
           if-no-files-found: warn
 
@@ -76,6 +76,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: logs-${{ matrix.env }}
-          path: framework_day22_demo/logs/
+          path: framework_day22_demo/logs/**/*
           retention-days: 7
           if-no-files-found: warn
