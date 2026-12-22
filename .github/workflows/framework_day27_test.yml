@@ -6,7 +6,7 @@ on:
   pull_request:
     branches: [master, main]
   schedule:
-    - cron: '0 2 * * 1'   # 每周一 UTC 2点 = 北京10点
+    - cron: '0 2 * * 1'
 
 jobs:
   test:
@@ -15,10 +15,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        env: [dev, test]   # 用 Day26 的多环境配置并行跑
+        env: [dev, test]
 
     env:
       ENV: ${{ matrix.env }}
+
+    defaults:
+      run:
+        working-directory: framework_day22_demo
 
     steps:
       - name: 拉取代码
@@ -33,14 +37,17 @@ jobs:
       - name: 装依赖
         run: |
           python -m pip install --upgrade pip
-          pip install -r framework_day22_demo/requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
+          pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
+
+      - name: 建目录
+        run: mkdir -p allure-results logs report
 
       - name: 跑框架用例
         run: |
-          python -m pytest framework_day22_demo/testcases -v \
-            --alluredir=framework_day22_demo/allure-results \
-            --junitxml=framework_day22_demo/report/junit.xml
-        continue-on-error: true   # 用例失败也继续传报告
+          python -m pytest testcases -v \
+            --alluredir=allure-results \
+            --junitxml=report/junit.xml
+        continue-on-error: true
 
       - name: 上传 Allure 报告数据
         if: always()
@@ -63,6 +70,10 @@ jobs:
     runs-on: ubuntu-latest
     if: always()
 
+    defaults:
+      run:
+        working-directory: framework_day22_demo
+
     steps:
       - name: 拉取代码
         uses: actions/checkout@v4
@@ -73,13 +84,13 @@ jobs:
           sudo apt-get install -y allure || \
           npm install -g allure-commandline --unsafe-perm true
 
-      - name: 下载 test 环境的报告数据
+      - name: 下载 test 环境报告数据
         uses: actions/download-artifact@v4
         with:
           name: allure-results-test
           path: framework_day22_demo/allure-results-test
 
-      - name: 下载 dev 环境的报告数据
+      - name: 下载 dev 环境报告数据
         uses: actions/download-artifact@v4
         with:
           name: allure-results-dev
@@ -87,10 +98,8 @@ jobs:
 
       - name: 生成 HTML 报告
         run: |
-          allure generate framework_day22_demo/allure-results-test \
-            -o framework_day22_demo/allure-report-test --clean || true
-          allure generate framework_day22_demo/allure-results-dev \
-            -o framework_day22_demo/allure-report-dev --clean || true
+          allure generate allure-results-test -o allure-report-test --clean || true
+          allure generate allure-results-dev -o allure-report-dev --clean || true
 
       - name: 上传 HTML 报告
         if: always()
